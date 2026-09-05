@@ -81,7 +81,6 @@ MaterialCleaner/
 │   └── hidden-api/              # Android hidden API 桥接与 SystemService 封装
 ├── app/src/main/cpp/            # native：libcleaner / libinline / starter
 ├── shared/                      # 历史兼容公共库（迁移中瘦身）
-├── aidl/、server/               # 历史目录，迁移源保留
 ├── docs/adr/                    # 架构决策记录（10 篇）
 └── MaterialCleaner.wiki/        # 本 Wiki（GitHub Wiki 格式）
 ```
