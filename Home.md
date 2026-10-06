@@ -2,6 +2,8 @@
 
 > 一款 Android 存储重定向工具，通过 **bind mount + MediaProvider Hook + FUSE Native Hook** 实现文件系统级路径重定向。
 > 需要 Root（KernelSU / APatch / Magisk）和 LSPosed 框架。最低支持 Android 8.0（API 26）。
+>
+> 阅读顺序：工程规范见 `docs/architecture/spec.md`，设计理念见 `docs/architecture/principles.md`，实现映射见 `docs/architecture/current.md`。
 
 ## 三分钟速览
 

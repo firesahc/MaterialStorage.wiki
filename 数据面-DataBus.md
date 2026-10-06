@@ -1,7 +1,9 @@
 # DataBus · 文件系统数据面
 
-> 实现：`core/storage-redirect-databus/.../DataBus.kt`。根目录 `BUS_ROOT = /data/local/tmp/cleaner/bus`。
+> 实现：`core/storage-redirect-databus/.../DataBus.kt` + `DataBusProtocol.kt`。
+> 根目录 `BUS_ROOT = /data/local/tmp/cleaner/bus`（物理布局归 DataBus 持有，见 [[架构总览]]）。
 > 设计原则：控制面 Binder 只做注册/刷新/诊断兜底；一切高频、可轮询、可恢复的数据走文件。
+> `DataBusProtocol` 承载协议命名/校验白名单/数据模型/健康口径/事件格式，不持有传输实现。
 
 ## 1. 目录布局
 
