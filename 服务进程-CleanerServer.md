@@ -32,6 +32,8 @@ App → Shell.cmd(Starter.command) → start.sh → starter (ELF)
 | `VfsRuntimeConfigStore.kt`、`RuntimeRedirectPolicyFactory.kt` | 运行时策略工厂：配置 → 投影 → 快照 |
 | `PlatformCapabilitiesDetector.kt` | 推导 `fuseJniLoadMode` / `supportedNativeHookMode` / MediaProvider API 形态 |
 | `orchestrator/*LayerReporter` | VFS / Hook / FUSE / DataBus / 控制面五层 reporter + `RuntimeStatusAggregator` |
+| `orchestrator/MediaProviderRecoveryStrategy.kt` + `MediaProviderRecoveryPolicy.kt` + `PreStopScanPolicy.kt` | MediaProvider 恢复：探测优先 + 预先记账熔断（见 §6） |
+| `DiagnosticCommandRunner.kt` | 诊断单命令执行：有界截断 + 管道排空 + 超时收尾（`DiagnosticArchive` 只做归档组装） |
 | `hookbridge/MediaProviderHookGateway.kt`、`CleanerHooksClient.kt` | Hook 桥接与重连（`HookBridgeReconnectThrottlePolicy`） |
 | `consumer/` | `FileSystemEventConsumer`、`QuerySessionLeaseConsumer`、`RedirectNoticeConsumer` + `EventConsumerScheduler` |
 | `observer/Mounter.kt` | 挂载执行：PID 记录、失败重试（最多 3 次，2s→5s→15s）、`MountFailure` 结构化记录 |
@@ -70,7 +72,15 @@ App → Shell.cmd(Starter.command) → start.sh → starter (ELF)
 
 - 发布：`SnapshotPublisher.publishAll()`（启动）与策略变更时增量发布；`SnapshotBatchCommitter` 保证批次提交。
 - 消费：`FileSystemEventConsumer`（文件事件→记录）、`QuerySessionLeaseConsumer`（query 会话）、`RedirectNoticeConsumer`（提示分发经 `NoticeDispatcher`）。
-- 恢复：`HookRecoveryCoordinator`、`MediaProviderRecoveryStrategy`、`RuntimeRecoverySnapshot` 处理 Hook/策略恢复。
+- 恢复：`HookRecoveryCoordinator`、`MediaProviderRecoveryStrategy`、`RuntimeRecoverySnapshot` 处理 Hook/策略恢复。恢复语义见下（ADR-0015）。
+
+## 6.1 MediaProvider 恢复失败关闭（ADR-0015）
+
+- 探测优先：75s 观察窗 + Hook Binder 真正可用才算恢复；同进程实例（PID+starttime）硬约束最多 1 次；总量 3 轮熔断后只允许低频唤醒（`WAKE_ONLY`）。
+- 预先记账：组装新账 → 落盘成功 → 更新内存 → 执行强杀；写失败禁杀。`destructiveRounds` 计尝试次数。
+- 总账三态：`Absent/Ok/Corrupted`；语义校验（缺失/类型错/负轮次/失配一律腐败，`{}` 不是空账本）；清账用 `NOFOLLOW` 语义并复验消失。腐败态强制 `PROBE_ONLY`，只有清账成功才退出。
+- 操作范围收敛：操作集合 = 观测 `(package,userId)` ∩ 该用户下已安装；单次执行前扫描贯穿准入、记账与操作；确认无活进程只唤醒重探测，不借机包级强杀。
+- 证据：划 App 实测 Hook 媒体侧 ~0.8s 自注册，MediaProvider PID 不变、总账保持 Absent（2026-10-10，真机）。
 
 ## 7. 架构事实落点（AGENTS.md）
 

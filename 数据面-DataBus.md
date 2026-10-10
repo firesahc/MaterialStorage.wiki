@@ -13,11 +13,13 @@
 ├── signals/          # 信号（空文件，0666，用于无内容通知）
 ├── events/
 │   ├── filesystem/   # 文件系统事件队列
+│   ├── filesystem.quarantine/ # 毒丸隔离证据
 │   ├── redirect_notice/ # 重定向提示队列
-│   └── consumed/     # 已消费归档
+│   ├── redirect_notice.quarantine/ # 毒丸隔离证据
+│   └── consumed/     # 已消费归档（审计用，不可回放）
 ├── leases/
 │   └── query_sessions/ # query 会话短期 lease
-├── cursors/          # 各消费者游标
+├── cursors/          # 各消费者游标 + *.attempts/ 重试计数 + media_provider_recovery.json 恢复总账
 ├── counters/         # 事件序号持久化分配
 └── tmp/              # 原子写暂存
 ```
@@ -56,6 +58,26 @@
 - `filesystem/`：`FuseJavaGate` 分发的文件操作事件 → `FileSystemEventConsumer` 消费 → 文件系统记录（见 [[规则配置]]）。
 - `redirect_notice/`：`InsertHooker` 等产生的重定向提示 → `RedirectNoticeConsumer` → 通知/UI。
 - `consumed/`：已消费归档；`cursors/` 保存各消费者游标，支持断点续消费。
+
+## 4.1 消费推进协议（at-least-once，以游标可信可读为前提）
+
+观察者副作用完成 → 归档或隔离完成 → 游标原子写成功 → 才允许越过该事件。任一步失败即不前移游标：
+
+- 毒丸（不可解析）：隔离证据 + 推进游标跳过；隔离或提交失败则立即中止本轮，不越过坏事件。
+- 瞬时故障（基础设施）：保留游标，下轮重放；`*.attempts/` 记录重试计数，成功/跳过终态在游标提交成功后清除计数（清除失败不回退游标），孤儿计数由 GC 回收（计数对应事件已不在队列则删）。
+
+## 4.2 有界保留与游标三态
+
+源事件保留期 30min、隔离证据 24h，消费侧 5min 节流清理（失败 30s 重试，不阻断消费）：
+
+- 游标三态：`ABSENT`（新队列）、`OK`（可信水位）、`UNREADABLE`（空白/格式非法/枚举失败/越顶）。只有 `OK` 授权删除（`name ≤ cursor` 且超保留期）。
+- 越顶异常检测：游标大于队列实际最大文件名判 `UNREADABLE`。这是异常检测，不是真实性证明——范围内假游标仍可通过（设计接受，见 [[常见问题与限制]]）。
+- `UNREADABLE` 长期持续时源事件清理删 0（保安全），队列可能增长，由独立游标故障告警覆盖，不得与积压告警混用。
+- **保证边界**：游标损坏不承诺完整历史重放；`consumed/` 仅审计取证，不可回放。清理与消费对事件文件的判定是同一套规则（常规文件 + `.json` + 字典序边界）。
+
+## 4.3 模块拆分
+
+`DataBus` 保留公开委托，实现分置：`DataBusPrune`（游标三态 + 保留清理 + 文件判定）、`DataBusEventWriter`（序号分配 + 原子落盘）、`DataBusLease`（短期会话）、`DataBusEventQuarantine`（毒丸隔离 + 重试计数 + 孤儿 GC）、`DataBusRecoveryLedger`（恢复总账原子存取，不解释语义）。低层原语模块内复用。
 
 ## 5. Lease（leases/query_sessions/）
 

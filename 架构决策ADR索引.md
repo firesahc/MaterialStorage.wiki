@@ -1,6 +1,6 @@
 # ADR-Index · 架构决策记录索引
 
-> 源码：`docs/adr/`（10 篇）。ADR 是最高效力的设计依据，代码与本 Wiki 冲突时以 ADR + `CONTEXT.md` 为准。
+> 源码：`docs/adr/`（15 篇）。ADR 是最高效力的设计依据，代码与本 Wiki 冲突时以 ADR + `CONTEXT.md` 为准。
 
 | 编号 | 标题 | 一句话 |
 | --- | --- | --- |
@@ -14,6 +14,11 @@
 | 0008 | `0008-hook-consistency-batch-and-cursor.md` | Hook 一致性批次与游标（query 会话 lease） |
 | 0009 | `0009-server-fake-death-watchdog.md` | server 假死看门狗（连续超时才重启，单次失败不杀） |
 | 0010 | `0010-configured-policy-store-compatibility-migration.md` | 配置策略存储兼容迁移（含旧 Wizard 全局模板） |
+| 0011 | `0011-p0-hook-hotpath-optimization.md` | Hook 热路径优化 |
+| 0012 | `0012-p1-responsibility-convergence.md` | P1 职责收敛 |
+| 0013 | `0013-r8-stub-dontwarn-tolerance.md` | R8 stub dontwarn 容忍（已被 0014 反转） |
+| 0014 | `0014-restore-hidden-api-stub-compileonly-boundary.md` | 恢复 hidden-api stub 编译边界 |
+| 0015 | `0015-recovery-fail-closed-and-evidence-bound-operations.md` | 恢复失败关闭与证据约束操作（预先记账/语义校验/范围收敛） |
 
 阅读建议：0001 → 0002 → 0006（概念地基），0003 → 0007 → 0005（激活与容错），0008（Hook 一致性），0004 → 0010（迁移），0009（监督）。
 过程性笔记在 `notes/`（含四轮讨论决策索引、理想架构分析、日志审计报告等），仅供追溯，不作为规范。
