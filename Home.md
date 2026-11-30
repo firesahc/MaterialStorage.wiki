@@ -1,4 +1,4 @@
-# MaterialCleaner Wiki · 首页
+# MaterialStorage Wiki · 首页
 
 > 一款 Android 存储重定向工具，通过 **bind mount + MediaProvider Hook + FUSE Native Hook** 实现文件系统级路径重定向。
 > 需要 Root（KernelSU / APatch / Magisk）和 LSPosed 框架。最低支持 Android 8.0（API 26）。
@@ -68,7 +68,7 @@
 ## 模块结构速查
 
 ```text
-MaterialCleaner/
+MaterialStorage/
 ├── app/                         # Android App（UI / ViewModel / native 打包）
 ├── core/
 │   ├── ipc-contract/            # AIDL 与跨进程模型
@@ -84,7 +84,7 @@ MaterialCleaner/
 ├── app/src/main/cpp/            # native：libcleaner / libinline / starter
 ├── shared/                      # 历史兼容公共库（迁移中瘦身）
 ├── docs/adr/                    # 架构决策记录（10 篇）
-└── MaterialCleaner.wiki/        # 本 Wiki（GitHub Wiki 格式）
+└── MaterialStorage.wiki/        # 本 Wiki（GitHub Wiki 格式）
 ```
 
 ## 环境要求
