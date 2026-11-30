@@ -29,7 +29,7 @@ App → Shell.cmd(Starter.command) → start.sh → starter (ELF)
 | `LayerOrchestrator.kt` | 运行层总编排：初始化、状态聚合、native 健康检查 |
 | `VfsLayerController.kt` | VFS 层控制：存储挂载/卸载事件处理 |
 | `SnapshotPublisher.kt` | 快照发布：redirect_policy / read_only / mount_points / capabilities / status |
-| `VfsRuntimeConfigStore.kt`、`RuntimeRedirectPolicyFactory.kt` | 运行时策略工厂：配置 → 投影 → 快照 |
+| `VfsRuntimePolicy.kt`、`RuntimePolicyProjector.kt` | 运行时策略工厂：配置 → 投影 → 快照 |
 | `PlatformCapabilitiesDetector.kt` | 推导 `fuseJniLoadMode` / `supportedNativeHookMode` / MediaProvider API 形态 |
 | `orchestrator/*LayerReporter` | VFS / Hook / FUSE / DataBus / 控制面五层 reporter + `RuntimeStatusAggregator` |
 | `orchestrator/MediaProviderRecoveryStrategy.kt` + `MediaProviderRecoveryPolicy.kt` + `PreStopScanPolicy.kt` | MediaProvider 恢复：探测优先 + 预先记账熔断（见 §6） |
