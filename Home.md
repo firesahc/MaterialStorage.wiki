@@ -81,7 +81,7 @@ MaterialStorage/
 │   └── media-provider-hook/     # LSPosed MediaProvider Hook runtime
 ├── platform/
 │   └── hidden-api/              # Android hidden API 桥接与 SystemService 封装
-├── app/src/main/cpp/            # native：libcleaner / libinline / starter
+├── app/src/main/cpp/            # native：libstorage / libinline / starter
 ├── shared/                      # 历史兼容公共库（迁移中瘦身）
 ├── docs/adr/                    # 架构决策记录（10 篇）
 └── MaterialStorage.wiki/        # 本 Wiki（GitHub Wiki 格式）

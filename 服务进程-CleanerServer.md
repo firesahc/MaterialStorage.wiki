@@ -7,7 +7,7 @@
 ```text
 App → Shell.cmd(Starter.command) → start.sh → starter (ELF)
   → execvp app_process → CleanerServerLoader.main()
-    → loadLibrary(android/compiler_rt/jnigraphics/cleaner)
+    → loadLibrary(android/compiler_rt/jnigraphics/storage)
     → CleanerServer() → onStorageManagerServiceReady()
       → LayerOrchestrator.initialize()
       → ObserverManager.startAllObservers()
@@ -43,7 +43,7 @@ App → Shell.cmd(Starter.command) → start.sh → starter (ELF)
 
 ## 3. VFS bind mount
 
-- 机制：`fork() → setns() → mount(MS_BIND)` 进入目标进程 mount namespace 建绑定挂载（native：`app/src/main/cpp/Mount.cpp` + `libcleaner.so`）。
+- 机制：`fork() → setns() → mount(MS_BIND)` 进入目标进程 mount namespace 建绑定挂载（native：`app/src/main/cpp/Mount.cpp` + `libstorage.so`）。
 - 调度：`Mounter` 记录 pidRecords / mkdirRecords / mountFailedPids；失败按 `MountFailureRetryPolicy`（2s→5s→15s，最多 3 次）重试；`ProcessMountSelectionPolicy` 决定挂载对象选择。
 - 事务语义（ADR-0003/0005/0007）：命名空间激活批次整体验证/生效/隔离；补偿无法确认则进入脏命名空间隔离（停变更、等自然退出或重启，不强制杀应用）；故障隔离到最小安全隔离单元。
 - 观察者：`ObserverManager.startAllObservers` 启动 `StorageMountObserver`、`ActivityManagerLogsObserver`、`FileSystemObserver`、`IntentReceiver`、`DataAppDirObserver`。
